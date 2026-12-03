@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evalon — Science Examination (Online Test)</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090b',
+                        surface: '#131620',
+                        surfaceBorder: '#1f2433',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#09090b] text-slate-100 font-sans min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+    <!-- Ambient Dark Background Glows -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-cyan-600/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TOP STICKY HEADER                                         -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-30 border-b border-[#1f2433] bg-[#09090b]/90 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Exam Title -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">Evalon</span>
+                        <span id="header-exam-title-pill" class="hidden md:inline-block text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#131620] text-cyan-300 border border-[#1f2433] truncate max-w-xs">Science Examination</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Student Exam Controls (Shown ONLY while taking test) -->
+            <div id="live-exam-header-controls" class="hidden flex flex-wrap items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#131620] border border-[#1f2433] text-xs font-semibold text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span id="header-answered-count">0 / 30 Answered</span>
+                </div>
+
+                <div id="header-timer-box" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-xs sm:text-sm font-bold">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="header-timer-display">01:30:00</span>
+                </div>
+
+                <button id="btn-header-submit" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 shadow-lg shadow-emerald-500/20 transition-all">
+                    Submit Test
+                </button>
+            </div>
+
+            <!-- Default Right Controls (Status Badge + Teacher Login) -->
+            <div id="default-header-controls" class="flex items-center gap-2 sm:gap-3">
+                <div id="header-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Exam Active</span>
+                </div>
+
+                <button id="btn-teacher-toggle" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#131620] hover:bg-slate-800 text-slate-300 hover:text-white border border-[#1f2433] transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                    <span id="teacher-toggle-label">Teacher Login</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Progress Bar (Shown ONLY while taking test) -->
+        <div id="header-progress-wrapper" class="hidden w-full h-1 bg-[#131620]">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Global Loading Screen -->
+    <div id="loading-screen" class="max-w-6xl mx-auto px-4 py-24 flex flex-col items-center justify-center text-center">
+        <div class="w-12 h-12 rounded-2xl border-2 border-cyan-500/30 border-t-cyan-400 animate-spin mb-4"></div>
+        <p class="text-slate-300 font-medium">Connecting to secure assessment server...</p>
+        <p class="text-slate-500 text-sm mt-1">Authenticating session and syncing questions</p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MAIN APPLICATION CONTAINER                                -->
+    <!-- ========================================================= -->
+    <main id="app-container" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+        <!-- ===================================================== -->
+        <!-- SECTION 1: STUDENT PORTAL (DEFAULT VIEW)              -->
+        <!-- ===================================================== -->
+        <section id="student-portal" class="space-y-8">
+
+            <!-- View 1A: Student Entry / Identification Form -->
+            <div id="student-entry-view" class="max-w-xl mx-auto">
+                <div class="rounded-3xl bg-[#131620]/90 backdrop-blur-xl border border-[#1f2433] p-6 sm:p-8 shadow-2xl shadow-black/50">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-semibold mb-4">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                        SECURE STUDENT PORTAL
+                    </div>
+
+                    <h1 id="display-test-title" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Science Examination (Online Test)</h1>
+                    <p id="display-test-subtitle" class="text-cyan-300/90 text-sm font-medium mt-2">Chapters: Animals Habitat and Adaptations &amp; The Circulatory and Excretory System</p>
+
+                    <!-- Exam Metadata Pills -->
+                    <div class="grid grid-cols-3 gap-2.5 mt-5">
+                        <div class="p-3 rounded-2xl bg-[#0f1117] border border-[#1f2433] text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Total Marks</p>
+                            <p id="meta-total-marks" class="text-sm sm:text-base font-bold text-white mt-0.5">50 Marks</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-[#0f1117] border border-[#1f2433] text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Questions</p>
+                            <p id="meta-total-questions" class="text-sm sm:text-base font-bold text-cyan-400 mt-0.5">30 Qs</p>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-[#0f1117] border border-[#1f2433] text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Duration</p>
+                            <p id="meta-duration" class="text-sm sm:text-base font-bold text-emerald-400 mt-0.5">1 Hr 30 Mins</p>
+                        </div>
+                    </div>
+
+                    <!-- Closed Banner -->
+                    <div id="test-closed-banner" class="hidden mt-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-sm flex items-start gap-3">
+                        <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                        <div>
+                            <p class="font-semibold text-rose-100">Examination Closed</p>
+                            <p class="text-rose-200/80 mt-0.5">Your teacher has temporarily closed this examination for new responses.</p>
+                        </div>
+                    </div>
+
+                    <!-- Student Identification Form (Name & Password Login) -->
+                    <form id="student-start-form" class="mt-6 space-y-4">
+                        <div>
+                            <label for="student-name" class="block text-sm font-medium text-slate-300 mb-1.5">Student Name</label>
+                            <input type="text" id="student-name" required autocomplete="username" placeholder="Enter your assigned name"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all">
+                        </div>
+                        <div>
+                            <label for="student-password" class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+                            <input type="password" id="student-password" required autocomplete="current-password" placeholder="Enter your password"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20 transition-all">
+                        </div>
+                        <p id="student-login-error" class="hidden text-xs text-rose-400 font-medium"></p>
+
+                        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200/90 text-xs flex items-start gap-2.5 leading-relaxed">
+                            <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                            </svg>
+                            <span><strong>Strict One-Attempt Policy:</strong> Use the name and password assigned by your teacher. Once you sign in and start, the countdown timer begins and your test locks permanently after submission.</span>
+                        </div>
+
+                        <button type="submit" id="btn-start-test"
+                            class="w-full py-3.5 px-6 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <span>Login &amp; Start Examination</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- Authenticated Student Ready State (if session persisted before starting) -->
+                    <div id="student-ready-box" class="hidden mt-6 space-y-4">
+                        <div class="p-4 rounded-2xl bg-[#0f1117] border border-cyan-500/30 flex items-center justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Signed In As</p>
+                                <p id="ready-student-name" class="text-base font-bold text-white mt-0.5">—</p>
+                                <p id="ready-student-roll" class="text-xs font-mono text-cyan-400"></p>
+                            </div>
+                            <button type="button" id="btn-student-signout-ready" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all">
+                                Sign Out
+                            </button>
+                        </div>
+                        <button type="button" id="btn-resume-start-test"
+                            class="w-full py-3.5 px-6 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <span>Start Examination</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 1B: Active Test Taking View -->
+            <div id="student-test-view" class="hidden max-w-4xl mx-auto space-y-6">
+                <!-- Candidate Info & Section Filter Bar -->
+                <div class="rounded-2xl bg-[#131620] border border-[#1f2433] p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1f2433]">
+                        <div>
+                            <p class="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Candidate</p>
+                            <p class="text-sm sm:text-base font-bold text-white">
+                                <span id="active-student-name"></span>
+                                <span class="text-slate-600 mx-1.5">&bull;</span>
+                                <span id="active-student-roll" class="text-cyan-400 font-mono text-sm"></span>
+                            </p>
+                        </div>
+                        <p class="text-xs text-slate-400">Auto-submits when timer reaches <span class="font-mono text-cyan-400">00:00:00</span></p>
+                    </div>
+
+                    <!-- Section Filter Pills -->
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-2">Filter by Section</p>
+                        <div id="student-section-filters" class="flex flex-wrap gap-2">
+                            <button type="button" data-sec-filter="ALL" class="sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 transition-all">All Sections</button>
+                            <button type="button" data-sec-filter="A" class="sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#0f1117] text-slate-400 hover:text-white border border-[#1f2433] transition-all">Sec A: MCQs</button>
+                            <button type="button" data-sec-filter="B" class="sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#0f1117] text-slate-400 hover:text-white border border-[#1f2433] transition-all">Sec B: Fill Blanks</button>
+                            <button type="button" data-sec-filter="C" class="sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#0f1117] text-slate-400 hover:text-white border border-[#1f2433] transition-all">Sec C: True/False</button>
+                            <button type="button" data-sec-filter="D" class="sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#0f1117] text-slate-400 hover:text-white border border-[#1f2433] transition-all">Sec D: Short Ans</button>
+                            <button type="button" data-sec-filter="E" class="sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#0f1117] text-slate-400 hover:text-white border border-[#1f2433] transition-all">Sec E: Long Ans</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questions Container -->
+                <div id="student-questions-container" class="space-y-6">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Bottom Submit Bar -->
+                <div class="rounded-2xl bg-[#131620] border border-[#1f2433] p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <p class="text-xs sm:text-sm text-slate-400 text-center sm:text-left">
+                        Completed <strong id="bottom-answered-count" class="text-white">0</strong> of <strong id="bottom-total-count" class="text-white">30</strong> questions. Submissions are final and cannot be edited.
+                    </p>
+                    <button id="btn-bottom-submit"
+                        class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 shadow-lg shadow-emerald-500/20 transition-all shrink-0">
+                        Submit Final Examination
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 1C: Locked / Already Submitted View (Zero Score / Zero Answers Leak) -->
+            <div id="student-locked-view" class="hidden max-w-xl mx-auto">
+                <div class="rounded-3xl bg-[#131620] border border-emerald-500/30 p-8 text-center shadow-2xl shadow-black/50">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-5">
+                        <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold mb-3">
+                        SUBMISSION LOCKED
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white">Test Already Submitted</h2>
+                    <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                        Your examination has been securely recorded. Your answers are strictly visible only to your teacher and cannot be viewed, edited, or re-attempted.
+                    </p>
+
+                    <div class="mt-6 rounded-2xl bg-[#0f1117] border border-[#1f2433] p-4 text-left space-y-2.5 text-sm">
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500">Student Name</span>
+                            <span id="locked-student-name" class="text-slate-100 font-semibold">—</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500">Roll Number</span>
+                            <span id="locked-student-roll" class="text-cyan-400 font-mono">—</span>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <span class="text-slate-500">Submitted At</span>
+                            <span id="locked-student-time" class="text-slate-200">—</span>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btn-student-signout-locked"
+                        class="mt-6 w-full py-3 px-5 rounded-xl text-sm font-semibold bg-[#0f1117] hover:bg-slate-800 text-slate-300 hover:text-white border border-[#1f2433] transition-all">
+                        Sign Out / Switch Student
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- SECTION 2: TEACHER / ADMIN DASHBOARD                  -->
+        <!-- ===================================================== -->
+        <section id="admin-dashboard" class="hidden space-y-6">
+            <!-- Dashboard Header & Tabs -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#1f2433]">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                        Private Instructor Console
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white mt-0.5">Teacher Dashboard</h2>
+                </div>
+
+                <!-- Tab Switcher -->
+                <div class="flex flex-wrap p-1 rounded-2xl bg-[#131620] border border-[#1f2433] w-full md:w-auto">
+                    <button data-admin-tab="submissions" class="admin-tab-btn flex-1 md:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                        Submissions (<span id="tab-count-submissions">0</span>)
+                    </button>
+                    <button data-admin-tab="students" class="admin-tab-btn flex-1 md:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+                        Students (<span id="tab-count-students">0</span>)
+                    </button>
+                    <button data-admin-tab="questions" class="admin-tab-btn flex-1 md:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+                        Questions (<span id="tab-count-questions">0</span>)
+                    </button>
+                    <button data-admin-tab="settings" class="admin-tab-btn flex-1 md:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent">
+                        Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: SUBMISSIONS & GRADING (PRIVATE TO TEACHER) -->
+            <div id="admin-tab-submissions" class="space-y-5">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                        <input type="text" id="submission-search" placeholder="Search by student name or roll number..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#131620] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-all">
+                    </div>
+
+                    <button id="btn-export-csv" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                        </svg>
+                        <span>Download CSV</span>
+                    </button>
+                </div>
+
+                <!-- Submissions Table -->
+                <div class="rounded-2xl bg-[#131620] border border-[#1f2433] overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-[#1f2433] bg-[#0f1117] text-xs uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-4 font-semibold">Student</th>
+                                    <th class="py-3.5 px-4 font-semibold">Roll No.</th>
+                                    <th class="py-3.5 px-4 font-semibold">Submitted</th>
+                                    <th class="py-3.5 px-4 font-semibold">Objective</th>
+                                    <th class="py-3.5 px-4 font-semibold">Subjective</th>
+                                    <th class="py-3.5 px-4 font-semibold">Total</th>
+                                    <th class="py-3.5 px-4 font-semibold">Status</th>
+                                    <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissions-table-body" class="divide-y divide-[#1f2433] text-sm">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: STUDENT ROSTER (TEACHER ASSIGNS NAME & PASSWORD) -->
+            <div id="admin-tab-students" class="hidden space-y-5">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="relative flex-1 max-w-md">
+                        <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                        <input type="text" id="student-search" placeholder="Search students by name or roll number..."
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#131620] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-all">
+                    </div>
+
+                    <button id="btn-add-student" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span>Add Student</span>
+                    </button>
+                </div>
+
+                <div class="rounded-2xl bg-[#131620] border border-[#1f2433] overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-[#1f2433] bg-[#0f1117] text-xs uppercase tracking-wider text-slate-400">
+                                    <th class="py-3.5 px-4 font-semibold">Student Name</th>
+                                    <th class="py-3.5 px-4 font-semibold">Roll No.</th>
+                                    <th class="py-3.5 px-4 font-semibold">Exam Status</th>
+                                    <th class="py-3.5 px-4 font-semibold">Added</th>
+                                    <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body" class="divide-y divide-[#1f2433] text-sm">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: QUESTION MANAGER -->
+            <div id="admin-tab-questions" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm text-slate-400">Manage questions grouped by section (A–E). Changes sync live to the student portal.</p>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="btn-restore-defaults" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-[#131620] hover:bg-slate-800 text-slate-300 border border-[#1f2433] transition-all">
+                            Restore Default 30 Science Questions
+                        </button>
+                        <button id="btn-add-question" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 shadow-lg shadow-cyan-500/20 transition-all flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            <span>Add Question</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grouped Questions List -->
+                <div id="admin-questions-list" class="space-y-6">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- TAB 3: SETTINGS -->
+            <div id="admin-tab-settings" class="hidden max-w-2xl">
+                <form id="settings-form" class="rounded-3xl bg-[#131620] border border-[#1f2433] p-6 sm:p-8 space-y-5">
+                    <div>
+                        <label for="setting-title" class="block text-sm font-medium text-slate-300 mb-1.5">Exam Title</label>
+                        <input type="text" id="setting-title" required
+                            class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+
+                    <div>
+                        <label for="setting-subtitle" class="block text-sm font-medium text-slate-300 mb-1.5">Exam Subtitle / Chapters</label>
+                        <input type="text" id="setting-subtitle"
+                            class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+
+                    <div>
+                        <label for="setting-duration" class="block text-sm font-medium text-slate-300 mb-1.5">Duration (Minutes)</label>
+                        <input type="number" id="setting-duration" min="5" max="300" required
+                            class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 rounded-2xl bg-[#0f1117] border border-[#1f2433]">
+                        <div>
+                            <p class="text-sm font-semibold text-white">Exam Active (Accepting Responses)</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Turn off to prevent new students from starting or submitting the exam.</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="setting-accepting" class="sr-only peer">
+                            <div class="w-12 h-6 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <div>
+                        <label for="setting-passcode" class="block text-sm font-medium text-slate-300 mb-1.5">Teacher Admin Passcode</label>
+                        <input type="text" id="setting-passcode" required minlength="4"
+                            class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white font-mono focus:outline-none focus:border-cyan-400">
+                        <p class="text-xs text-slate-500 mt-1.5">Keep this passcode private. Anyone with it can inspect and grade student submissions.</p>
+                    </div>
+
+                    <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 shadow-lg shadow-cyan-500/20 transition-all">
+                        Save Settings
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODALS                                                    -->
+    <!-- ========================================================= -->
+
+    <!-- Modal 1: Teacher Login -->
+    <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#131620] border border-[#1f2433] p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-white">Teacher Dashboard Login</h3>
+                <button data-close-modal="modal-teacher-login" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form id="teacher-login-form" class="space-y-4">
+                <input type="password" id="teacher-passcode-input" required placeholder="Enter teacher passcode"
+                    class="w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                <p id="teacher-login-error" class="hidden text-xs text-rose-400 font-medium"></p>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close-modal="modal-teacher-login" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:text-white">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Inspect & Grade Submission (Teacher Only) -->
+    <div id="modal-grade-submission" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-[#131620] border border-[#1f2433] shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="p-5 sm:p-6 border-b border-[#1f2433] bg-[#0f1117] flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h3 id="grade-student-name" class="text-lg font-extrabold text-white">Student Name</h3>
+                    <p id="grade-student-meta" class="text-xs text-slate-400 mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-3.5 py-1.5 rounded-xl bg-[#131620] border border-[#1f2433] text-xs font-semibold">
+                        <span class="text-slate-400">Live Total: </span>
+                        <span id="grade-live-total" class="text-emerald-400 font-mono text-sm font-bold">0 / 50</span>
+                    </div>
+                    <button data-close-modal="modal-grade-submission" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Body -->
+            <div id="grade-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Footer -->
+            <div class="p-4 sm:px-6 border-t border-[#1f2433] bg-[#0f1117] flex items-center justify-between gap-3">
+                <p class="text-xs text-slate-400">Objective marks are auto-calculated. Select marks for Sections D &amp; E and save.</p>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" data-close-modal="modal-grade-submission" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:text-white">Close</button>
+                    <button type="button" id="btn-save-grades" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 shadow-lg shadow-emerald-500/20">Save Grades</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add / Edit Question -->
+    <div id="modal-question-editor" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+        <div class="w-full max-w-xl rounded-3xl bg-[#131620] border border-[#1f2433] p-6 sm:p-7 shadow-2xl my-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="question-modal-title" class="text-lg font-bold text-white">Add Question</h3>
+                <button data-close-modal="modal-question-editor" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form id="question-editor-form" class="space-y-4">
+                <input type="hidden" id="q-edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Section &amp; Type</label>
+                        <select id="q-type" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="mcq">Sec A: Multiple Choice (1M)</option>
+                            <option value="blank">Sec B: Fill in the Blank (1M)</option>
+                            <option value="tf">Sec C: True / False (1M)</option>
+                            <option value="short">Sec D: Short Answer (2M)</option>
+                            <option value="long">Sec E: Long Answer (4M)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Question Code (e.g. A11)</label>
+                        <input type="text" id="q-code" required placeholder="e.g., A11"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white font-mono focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Question Text (use ______ for blanks)</label>
+                    <textarea id="q-text" rows="3" required placeholder="Enter question text..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+
+                <!-- MCQ Fields -->
+                <div id="fields-mcq" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="q-opt-a" placeholder="Option a" class="px-3.5 py-2 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="q-opt-b" placeholder="Option b" class="px-3.5 py-2 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="q-opt-c" placeholder="Option c" class="px-3.5 py-2 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <input type="text" id="q-opt-d" placeholder="Option d" class="px-3.5 py-2 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correct Option</label>
+                        <select id="q-mcq-correct" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                            <option value="a">Option a</option>
+                            <option value="b">Option b</option>
+                            <option value="c">Option c</option>
+                            <option value="d">Option d</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Fill in the Blank Fields -->
+                <div id="fields-blank" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Accepted Answers (comma-separated)</label>
+                        <input type="text" id="q-blank-accepted" placeholder="e.g., paddle-like, paddle like, paddle"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Display Answer (Teacher Key)</label>
+                        <input type="text" id="q-blank-display" placeholder="e.g., paddle-like"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                    </div>
+                </div>
+
+                <!-- True/False Fields -->
+                <div id="fields-tf" class="hidden">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Correct Statement Value</label>
+                    <select id="q-tf-correct" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400">
+                        <option value="True">True</option>
+                        <option value="False">False</option>
+                    </select>
+                </div>
+
+                <!-- Subjective Model Answer Fields -->
+                <div id="fields-subjective" class="hidden">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Private Model Answer (Teacher Only)</label>
+                    <textarea id="q-model-answer" rows="4" placeholder="Enter model answer for grading reference..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3">
+                    <button type="button" data-close-modal="modal-question-editor" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:text-white">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300">Save Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Reusable Confirmation Modal -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#131620] border border-[#1f2433] p-6 shadow-2xl">
+            <h3 id="confirm-title" class="text-lg font-bold text-white">Confirm Action</h3>
+            <p id="confirm-message" class="text-sm text-slate-400 mt-2 leading-relaxed"></p>
+            <div class="flex justify-end gap-2.5 mt-6">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:text-white">Cancel</button>
+                <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Add Student (Teacher Assigns Name & Password) -->
+    <div id="modal-add-student" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#131620] border border-[#1f2433] p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-lg font-bold text-white">Add Student Account</h3>
+                <button data-close-modal="modal-add-student" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form id="add-student-form" class="space-y-4">
+                <div>
+                    <label for="new-student-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Student Name</label>
+                    <input type="text" id="new-student-name" required placeholder="e.g., Aarav Sharma"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label for="new-student-roll" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Roll Number (Optional)</label>
+                    <input type="text" id="new-student-roll" placeholder="e.g., 14 or SCI-014"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                </div>
+                <div>
+                    <label for="new-student-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Assigned Password</label>
+                    <input type="text" id="new-student-password" required minlength="6" placeholder="Minimum 6 characters"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white font-mono placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                    <p class="text-[11px] text-slate-500 mt-1">Share this exact name and password with the student. Firebase requires at least 6 characters.</p>
+                </div>
+                <p id="add-student-error" class="hidden text-xs text-rose-400 font-medium"></p>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close-modal="modal-add-student" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:text-white">Cancel</button>
+                    <button type="submit" id="btn-submit-add-student" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- FIREBASE & APPLICATION SCRIPT                             -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        // ---------------------------------------------------------
+        // 1. DEFAULT 30 SCIENCE QUESTIONS (EXACT SPECIFICATION)
+        // ---------------------------------------------------------
+        const DEFAULT_SCIENCE_QUESTIONS = [
+            // Section A: MCQs (1 mark each, 10 marks)
+            { order: 1, code: 'A1', section: 'A', type: 'mcq', marks: 1, text: 'Insects breathe through their:', options: { a: 'Lungs', b: 'Gills', c: 'Spiracles', d: 'Skin' }, correctAnswer: 'c' },
+            { order: 2, code: 'A2', section: 'A', type: 'mcq', marks: 1, text: 'It helps in transporting nutrients and other materials in our body:', options: { a: 'Urine', b: 'Circulatory system', c: 'Ureter', d: 'Urethra' }, correctAnswer: 'b' },
+            { order: 3, code: 'A3', section: 'A', type: 'mcq', marks: 1, text: 'Snails and tortoises have:', options: { a: 'Spines', b: 'Shells', c: 'Scales', d: 'Fur' }, correctAnswer: 'b' },
+            { order: 4, code: 'A4', section: 'A', type: 'mcq', marks: 1, text: 'This is a storage sac that holds the urine:', options: { a: 'Urethra', b: 'Ureters', c: 'Urinary bladder', d: 'Kidney' }, correctAnswer: 'c' },
+            { order: 5, code: 'A5', section: 'A', type: 'mcq', marks: 1, text: 'A long summer sleep is called:', options: { a: 'Hibernation', b: 'Aestivation', c: 'Migration', d: 'Adaptation' }, correctAnswer: 'b' },
+            { order: 6, code: 'A6', section: 'A', type: 'mcq', marks: 1, text: 'Which of the following is a part of the excretory system?', options: { a: 'Kidney', b: 'Heart', c: 'Veins', d: 'Blood vessel' }, correctAnswer: 'a' },
+            { order: 7, code: 'A7', section: 'A', type: 'mcq', marks: 1, text: 'A harmful migratory insect among the following is:', options: { a: 'Monarch butterfly', b: 'Locust swarms', c: 'Cockroach', d: 'Turtle' }, correctAnswer: 'b' },
+            { order: 8, code: 'A8', section: 'A', type: 'mcq', marks: 1, text: 'It carries blood from the heart to other parts of the body:', options: { a: 'Vein', b: 'Artery', c: 'Urethra', d: 'Oxygen' }, correctAnswer: 'b' },
+            { order: 9, code: 'A9', section: 'A', type: 'mcq', marks: 1, text: 'For swimming, penguins have:', options: { a: 'Fins', b: 'Scales', c: 'Flippers', d: 'Beaks' }, correctAnswer: 'c' },
+            { order: 10, code: 'A10', section: 'A', type: 'mcq', marks: 1, text: 'Earthworms breathe through their:', options: { a: 'Lungs', b: 'Spiracles', c: 'Gills', d: 'Moist skin' }, correctAnswer: 'd' },
+
+            // Section B: Fill in the Blanks (1 mark each, 5 marks)
+            { order: 11, code: 'B1', section: 'B', type: 'blank', marks: 1, text: 'A ______ is the natural home of a plant, animal, or organism.', acceptedAnswers: ['habitat'], displayAnswer: 'habitat' },
+            { order: 12, code: 'B2', section: 'B', type: 'blank', marks: 1, text: 'The circulatory system includes the ______, heart, and blood vessels.', acceptedAnswers: ['blood'], displayAnswer: 'blood' },
+            { order: 13, code: 'B3', section: 'B', type: 'blank', marks: 1, text: '______ animals live on trees.', acceptedAnswers: ['arboreal'], displayAnswer: 'Arboreal' },
+            { order: 14, code: 'B4', section: 'B', type: 'blank', marks: 1, text: 'The process of removal of waste from our body is called ______.', acceptedAnswers: ['excretion'], displayAnswer: 'excretion' },
+            { order: 15, code: 'B5', section: 'B', type: 'blank', marks: 1, text: 'Turtles swim with the help of ______ limbs.', acceptedAnswers: ['paddle-like', 'paddle like', 'flipper-like', 'flipper like', 'paddle'], displayAnswer: 'paddle-like' },
+
+            // Section C: True or False (1 mark each, 5 marks)
+            { order: 16, code: 'C1', section: 'C', type: 'tf', marks: 1, text: 'Long winter sleep is called hibernation.', correctAnswer: 'True' },
+            { order: 17, code: 'C2', section: 'C', type: 'tf', marks: 1, text: 'Arteries carry blood towards the heart, while veins carry blood away from the heart.', correctAnswer: 'False' },
+            { order: 18, code: 'C3', section: 'C', type: 'tf', marks: 1, text: 'Insects such as cockroaches and grasshoppers have spiracles for breathing.', correctAnswer: 'True' },
+            { order: 19, code: 'C4', section: 'C', type: 'tf', marks: 1, text: 'Ureters transport urine from the kidneys to the urinary bladder.', correctAnswer: 'True' },
+            { order: 20, code: 'C5', section: 'C', type: 'tf', marks: 1, text: 'A giraffe has thick fur to stay warm in cold regions.', correctAnswer: 'False' },
+
+            // Section D: Short-Answer Questions (2 marks each, 10 marks)
+            { order: 21, code: 'D1', section: 'D', type: 'short', marks: 2, text: 'What is a habitat?', modelAnswer: 'A habitat is the natural home or environment where a plant, animal, or other organism lives, grows, and finds food, water, and shelter.' },
+            { order: 22, code: 'D2', section: 'D', type: 'short', marks: 2, text: 'What are blood vessels? Name the two main types of blood vessels.', modelAnswer: 'Blood vessels are thin, tube-like structures through which blood flows throughout the body. The two main types of blood vessels are arteries and veins.' },
+            { order: 23, code: 'D3', section: 'D', type: 'short', marks: 2, text: 'Name three animals that breathe through gills.', modelAnswer: 'Three animals that breathe through gills are fish, prawns, and crabs (or tadpoles).' },
+            { order: 24, code: 'D4', section: 'D', type: 'short', marks: 2, text: 'What is the difference between arteries and veins?', modelAnswer: 'Arteries carry oxygen-rich blood away from the heart to different parts of the body, whereas veins carry carbon dioxide-rich blood from different parts of the body back towards the heart.' },
+            { order: 25, code: 'D5', section: 'D', type: 'short', marks: 2, text: 'Why can polar bears not be spotted easily in snowy areas?', modelAnswer: 'Polar bears have thick white fur that blends in with the white snow in their surroundings (camouflage), making them difficult for predators or prey to spot easily.' },
+
+            // Section E: Long-Answer Questions (4 marks each, 20 marks)
+            { order: 26, code: 'E1', section: 'E', type: 'long', marks: 4, text: 'Name and describe the various organs of the circulatory system.', modelAnswer: 'The circulatory system consists of three main parts: 1. Heart: A muscular organ that pumps blood continuously to all parts of the body. 2. Blood: A red fluid that transports oxygen, nutrients, and water to body cells and carries away waste materials. 3. Blood Vessels: Thin tubes (arteries and veins) that carry blood away from and towards the heart.' },
+            { order: 27, code: 'E2', section: 'E', type: 'long', marks: 4, text: 'What is camouflage? Explain how it helps animals survive, giving any two examples.', modelAnswer: 'Camouflage is a special adaptation in which an animal\'s body colour or shape blends in with its surroundings. It helps animals survive by hiding them from predators and helping them sneak up on prey. Examples: 1. A chameleon can change its skin colour to match its environment. 2. A stick insect looks like a twig on tree branches, making it hard to spot.' },
+            { order: 28, code: 'E3', section: 'E', type: 'long', marks: 4, text: 'What is the excretory system responsible for? Write the function of the kidneys.', modelAnswer: 'The excretory system is responsible for removing harmful waste materials and excess water from the body. Function of Kidneys: Kidneys are a pair of bean-shaped organs that filter waste products and extra water from the blood to form urine.' },
+            { order: 29, code: 'E4', section: 'E', type: 'long', marks: 4, text: 'Why are body coverings important for animals? Explain any three types of animal body coverings.', modelAnswer: 'Body coverings protect animals from extreme weather conditions, injuries, and predators. Three types of body coverings: 1. Fur/Hair: Found on mammals like polar bears and sheep to keep their bodies warm in cold climates. 2. Scales: Found on fish and reptiles (snakes, crocodiles) to protect their bodies and prevent water loss. 3. Shells: Hard outer coverings found on snails and tortoises to protect their soft bodies from enemies.' },
+            { order: 30, code: 'E5', section: 'E', type: 'long', marks: 4, text: 'Define hibernation. How do animals survive during hibernation?', modelAnswer: 'Hibernation is a long, deep winter sleep taken by certain animals (such as bears, frogs, and snakes) to escape extreme cold and food scarcity. Survival during hibernation: Before winter arrives, these animals eat extra food and store it as body fat. During hibernation, their heart rate and breathing slow down, and they use this stored body fat for energy until spring.' }
+        ];
+
+        const SECTION_META = {
+            A: { title: 'Section A — Multiple Choice Questions', desc: 'Select the correct option for each question (1 Mark each)', color: 'cyan' },
+            B: { title: 'Section B — Fill in the Blanks', desc: 'Type the suitable word in each blank space (1 Mark each)', color: 'cyan' },
+            C: { title: 'Section C — True or False', desc: 'Select whether each statement is True or False (1 Mark each)', color: 'cyan' },
+            D: { title: 'Section D — Short-Answer Questions', desc: 'Answer in brief, 2–3 sentences (2 Marks each)', color: 'emerald' },
+            E: { title: 'Section E — Long-Answer Questions', desc: 'Answer in detail (4 Marks each)', color: 'emerald' }
+        };
+
+        // ---------------------------------------------------------
+        // 2. FIREBASE INITIALIZATION
+        // ---------------------------------------------------------
+        const appId = 'evalon-210';
+        const firebaseConfig = {
+            apiKey: "AIzaSyCA1xqVv0SlqpK9PfkX6yp9z8Q1dYUnG2E",
+            authDomain: "evalon-210.firebaseapp.com",
+            projectId: "evalon-210",
+            storageBucket: "evalon-210.firebasestorage.app",
+            messagingSenderId: "653923895251",
+            appId: "1:653923895251:web:4828872dcbb921cfa91126",
+            measurementId: "G-CLS1KMMWGE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try {
+            getAnalytics(app);
+        } catch (e) {
+            console.warn('Analytics skipped:', e);
+        }
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Secondary app instance so Teacher can create student accounts without altering current auth state
+        const secondaryApp = initializeApp(firebaseConfig, 'SecondaryAdmin');
+        const secondaryAuth = getAuth(secondaryApp);
+
+        // Strict Rule 1 Paths
+        const settingsDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'evalon_settings', 'config');
+        const questionsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'evalon_questions');
+        const questionDocRef = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'evalon_questions', id);
+        const submissionsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'evalon_submissions');
+        const submissionDocRef = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'evalon_submissions', id);
+        const studentsColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'evalon_students');
+        const studentDocRef = (id) => doc(db, 'artifacts', appId, 'public', 'data', 'evalon_students', id);
+
+        // ---------------------------------------------------------
+        // 3. APPLICATION STATE
+        // ---------------------------------------------------------
+        const state = {
+            user: null,
+            currentStudent: null,
+            isAdmin: false,
+            activeAdminTab: 'submissions',
+            activeSectionFilter: 'ALL',
+            listenersStarted: false,
+            settings: {
+                title: 'Science Examination (Online Test)',
+                subtitle: 'Chapters: Animals Habitat and Adaptations & The Circulatory and Excretory System',
+                durationMinutes: 90,
+                acceptingResponses: true,
+                adminPasscode: 'SagarPrasad210'
+            },
+            questions: [],
+            submissions: [],
+            students: [],
+            studentSession: {
+                started: false,
+                name: '',
+                rollNumber: '',
+                answers: {},
+                remainingSeconds: 90 * 60,
+                timerId: null
+            },
+            lockedSubmission: null,
+            gradingContext: {
+                submissionId: null,
+                subjectiveMarks: {}
+            }
+        };
+
+        // ---------------------------------------------------------
+        // 4. UTILITY HELPERS
+        // ---------------------------------------------------------
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function normalizeBlank(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/[-_]+/g, ' ')
+                .replace(/[.,/#!$%^&*;:{}=`~()]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '—';
+            try {
+                return new Date(iso).toLocaleString(undefined, {
+                    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+            } catch {
+                return iso;
+            }
+        }
+
+        function formatTimer(sec) {
+            const s = Math.max(0, sec);
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const r = s % 60;
+            return [h, m, r].map(v => String(v).padStart(2, '0')).join(':');
+        }
+
+        function formatDurationLabel(mins) {
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            if (h > 0 && m > 0) return `${h} Hr ${m} Mins`;
+            if (h > 0) return `${h} Hr${h > 1 ? 's' : ''}`;
+            return `${m} Mins`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const styles = {
+                info: 'bg-[#131620] border-cyan-500/40 text-cyan-200',
+                success: 'bg-[#131620] border-emerald-500/40 text-emerald-200',
+                error: 'bg-[#131620] border-rose-500/40 text-rose-200'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-sm font-medium backdrop-blur-xl transition-all duration-300 ${styles[type] || styles.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        let confirmCallback = null;
+        function openConfirmModal({ title, message, confirmText = 'Confirm', danger = false, onConfirm }) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.textContent = confirmText;
+            okBtn.className = danger
+                ? 'px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-500 transition-all'
+                : 'px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 to-emerald-400 hover:from-cyan-300 hover:to-emerald-300 transition-all';
+            confirmCallback = onConfirm;
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+            document.getElementById('modal-confirm').classList.add('hidden');
+            confirmCallback = null;
+        });
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
+            document.getElementById('modal-confirm').classList.add('hidden');
+            if (typeof confirmCallback === 'function') {
+                const fn = confirmCallback;
+                confirmCallback = null;
+                await fn();
+            }
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById(btn.getAttribute('data-close-modal')).classList.add('hidden');
+            });
+        });
+
+        function studentNameToEmail(name) {
+            const clean = String(name || '').trim().toLowerCase();
+            const slug = clean.replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+            if (slug) return `${slug}@evalon.student`;
+            const hex = Array.from(new TextEncoder().encode(clean)).map(b => b.toString(16).padStart(2, '0')).join('');
+            return `u${hex || '0'}@evalon.student`;
+        }
+
+        // ---------------------------------------------------------
+        // 5. AUTHENTICATION, SEEDING & REAL-TIME LISTENERS
+        // ---------------------------------------------------------
+        async function initApp() {
+            try {
+                onAuthStateChanged(auth, async (user) => {
+                    state.user = user || null;
+
+                    if (!state.listenersStarted) {
+                        state.listenersStarted = true;
+                        await ensureSeeded();
+                        startListeners();
+                    }
+
+                    if (user) {
+                        state.currentStudent = state.students.find(s => s.uid === user.uid || s.email === user.email) || null;
+                        state.lockedSubmission = state.submissions.find(s => s.uid === user.uid) || null;
+                    } else {
+                        state.currentStudent = null;
+                        state.lockedSubmission = null;
+                        state.studentSession.started = false;
+                        stopExamTimer();
+                    }
+
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    document.getElementById('app-container').classList.remove('hidden');
+                    renderStudentPortalState();
+                });
+            } catch (err) {
+                console.error('Auth failed:', err);
+                document.getElementById('loading-screen').innerHTML = `
+                    <div class="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-200 max-w-md">
+                        <p class="font-bold">Connection Error</p>
+                        <p class="text-sm mt-1">Could not connect to the assessment server. Please refresh.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function ensureSeeded() {
+            try {
+                const sSnap = await getDoc(settingsDocRef());
+                if (!sSnap.exists()) {
+                    await setDoc(settingsDocRef(), state.settings);
+                } else if (sSnap.data().adminPasscode === 'admin123') {
+                    await updateDoc(settingsDocRef(), { adminPasscode: 'SagarPrasad210' });
+                }
+
+                const qSnap = await getDocs(questionsColRef());
+                if (qSnap.empty) {
+                    for (const q of DEFAULT_SCIENCE_QUESTIONS) {
+                        await addDoc(questionsColRef(), q);
+                    }
+                }
+            } catch (err) {
+                console.warn('Seeding skipped or failed:', err);
+            }
+        }
+
+        function startListeners() {
+            // Settings Listener
+            onSnapshot(settingsDocRef(), (snap) => {
+                if (snap.exists()) {
+                    state.settings = { ...state.settings, ...snap.data() };
+                }
+                renderSettingsUI();
+                renderStudentPortalState();
+            }, (err) => console.error('Settings snapshot error:', err));
+
+            // Questions Listener (Rule 2: Fetch all, sort in JS)
+            onSnapshot(questionsColRef(), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (a.order || 0) - (b.order || 0));
+                state.questions = list;
+                document.getElementById('tab-count-questions').textContent = list.length;
+                document.getElementById('meta-total-questions').textContent = `${list.length} Qs`;
+                const totalMarks = list.reduce((sum, q) => sum + (Number(q.marks) || 0), 0);
+                document.getElementById('meta-total-marks').textContent = `${totalMarks} Marks`;
+
+                if (state.isAdmin) renderAdminQuestions();
+                if (state.studentSession.started && !state.lockedSubmission) {
+                    renderStudentQuestions();
+                }
+            }, (err) => console.error('Questions snapshot error:', err));
+
+            // Students Listener
+            onSnapshot(studentsColRef(), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                state.students = list;
+                document.getElementById('tab-count-students').textContent = list.length;
+
+                if (state.user) {
+                    state.currentStudent = list.find(s => s.uid === state.user.uid || s.email === state.user.email) || null;
+                }
+                renderStudentPortalState();
+                if (state.isAdmin) renderAdminStudents();
+            }, (err) => console.error('Students snapshot error:', err));
+
+            // Submissions Listener (Rule 2: Fetch all, sort in JS)
+            onSnapshot(submissionsColRef(), (snap) => {
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
+                state.submissions = list;
+                document.getElementById('tab-count-submissions').textContent = list.length;
+
+                // Strict One-Attempt Check by UID
+                const byUid = state.user ? list.find(s => s.uid === state.user.uid) : null;
+                if (byUid) {
+                    stopExamTimer();
+                    state.lockedSubmission = byUid;
+                    state.studentSession.started = false;
+                } else if (state.lockedSubmission) {
+                    const stillExists = list.find(s => s.id === state.lockedSubmission.id);
+                    if (!stillExists) state.lockedSubmission = null;
+                }
+
+                renderStudentPortalState();
+                if (state.isAdmin) {
+                    renderAdminSubmissions();
+                    renderAdminStudents();
+                }
+            }, (err) => console.error('Submissions snapshot error:', err));
+        }
+
+        // ---------------------------------------------------------
+        // 6. STUDENT PORTAL & LIVE TIMER
+        // ---------------------------------------------------------
+        function renderStudentPortalState() {
+            document.getElementById('display-test-title').textContent = state.settings.title;
+            document.getElementById('display-test-subtitle').textContent = state.settings.subtitle;
+            document.getElementById('header-exam-title-pill').textContent = state.settings.title;
+            document.getElementById('meta-duration').textContent = formatDurationLabel(Number(state.settings.durationMinutes) || 90);
+
+            const closedBanner = document.getElementById('test-closed-banner');
+            const startForm = document.getElementById('student-start-form');
+            const readyBox = document.getElementById('student-ready-box');
+            const headerBadge = document.getElementById('header-status-badge');
+
+            if (state.settings.acceptingResponses) {
+                closedBanner.classList.add('hidden');
+                if (state.user && state.currentStudent && !state.lockedSubmission && !state.studentSession.started) {
+                    startForm.classList.add('hidden');
+                    readyBox.classList.remove('hidden');
+                    document.getElementById('ready-student-name').textContent = state.currentStudent.name || '—';
+                    document.getElementById('ready-student-roll').textContent = state.currentStudent.rollNumber ? `Roll: ${state.currentStudent.rollNumber}` : 'Assigned Student';
+                } else {
+                    readyBox.classList.add('hidden');
+                    startForm.classList.remove('hidden');
+                }
+                headerBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span>Exam Active</span>`;
+                headerBadge.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20';
+            } else {
+                closedBanner.classList.remove('hidden');
+                startForm.classList.add('hidden');
+                readyBox.classList.add('hidden');
+                headerBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span><span>Exam Closed</span>`;
+                headerBadge.className = 'hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-300 border border-rose-500/20';
+            }
+
+            const entryView = document.getElementById('student-entry-view');
+            const testView = document.getElementById('student-test-view');
+            const lockedView = document.getElementById('student-locked-view');
+            const liveControls = document.getElementById('live-exam-header-controls');
+            const defaultControls = document.getElementById('default-header-controls');
+            const progressWrap = document.getElementById('header-progress-wrapper');
+
+            if (state.isAdmin) {
+                liveControls.classList.add('hidden');
+                progressWrap.classList.add('hidden');
+                defaultControls.classList.remove('hidden');
+                return;
+            }
+
+            if (state.lockedSubmission) {
+                entryView.classList.add('hidden');
+                testView.classList.add('hidden');
+                lockedView.classList.remove('hidden');
+                liveControls.classList.add('hidden');
+                progressWrap.classList.add('hidden');
+                defaultControls.classList.remove('hidden');
+
+                document.getElementById('locked-student-name').textContent = state.lockedSubmission.studentName || '—';
+                document.getElementById('locked-student-roll').textContent = state.lockedSubmission.rollNumber || '—';
+                document.getElementById('locked-student-time').textContent = formatDate(state.lockedSubmission.submittedAt);
+            } else if (state.studentSession.started) {
+                entryView.classList.add('hidden');
+                lockedView.classList.add('hidden');
+                testView.classList.remove('hidden');
+                liveControls.classList.remove('hidden');
+                progressWrap.classList.remove('hidden');
+                defaultControls.classList.add('hidden');
+
+                document.getElementById('active-student-name').textContent = state.studentSession.name;
+                document.getElementById('active-student-roll').textContent = state.studentSession.rollNumber || 'Assigned';
+            } else {
+                entryView.classList.remove('hidden');
+                testView.classList.add('hidden');
+                lockedView.classList.add('hidden');
+                liveControls.classList.add('hidden');
+                progressWrap.classList.add('hidden');
+                defaultControls.classList.remove('hidden');
+            }
+        }
+
+        function startExamTimer() {
+            stopExamTimer();
+            const mins = Number(state.settings.durationMinutes) || 90;
+            state.studentSession.remainingSeconds = mins * 60;
+            updateTimerDisplay();
+
+            state.studentSession.timerId = setInterval(() => {
+                state.studentSession.remainingSeconds--;
+                updateTimerDisplay();
+                if (state.studentSession.remainingSeconds <= 0) {
+                    stopExamTimer();
+                    showToast('Time is up! Automatically submitting your examination...', 'info');
+                    submitStudentExam(true);
+                }
+            }, 1000);
+        }
+
+        function stopExamTimer() {
+            if (state.studentSession.timerId) {
+                clearInterval(state.studentSession.timerId);
+                state.studentSession.timerId = null;
+            }
+        }
+
+        function updateTimerDisplay() {
+            const sec = state.studentSession.remainingSeconds;
+            document.getElementById('header-timer-display').textContent = formatTimer(sec);
+            const box = document.getElementById('header-timer-box');
+            if (sec <= 300) {
+                box.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-mono text-xs sm:text-sm font-bold animate-pulse';
+            } else {
+                box.className = 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-xs sm:text-sm font-bold';
+            }
+        }
+
+        function beginStudentExamSession(student) {
+            if (!state.settings.acceptingResponses) {
+                showToast('This examination is currently closed.', 'error');
+                return;
+            }
+            if (state.questions.length === 0) {
+                showToast('No questions are available yet.', 'error');
+                return;
+            }
+
+            const existing = state.submissions.find(
+                s => s.uid === state.user.uid || (student.rollNumber && s.rollNumberNormalized && s.rollNumberNormalized === student.rollNumber.trim().toLowerCase())
+            );
+            if (existing) {
+                state.lockedSubmission = existing;
+                renderStudentPortalState();
+                showToast('You have already submitted this examination.', 'info');
+                return;
+            }
+
+            state.studentSession.started = true;
+            state.studentSession.name = student.name;
+            state.studentSession.rollNumber = student.rollNumber || '—';
+            state.studentSession.answers = {};
+            state.activeSectionFilter = 'ALL';
+
+            renderStudentPortalState();
+            renderStudentQuestions();
+            startExamTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function handleStudentSignOut() {
+            try {
+                stopExamTimer();
+                state.studentSession.started = false;
+                state.lockedSubmission = null;
+                state.currentStudent = null;
+                await signOut(auth);
+                document.getElementById('student-start-form').reset();
+                document.getElementById('student-login-error').classList.add('hidden');
+                showToast('Signed out successfully.', 'info');
+            } catch (err) {
+                console.error('Sign out error:', err);
+                showToast('Failed to sign out.', 'error');
+            }
+        }
+
+        document.getElementById('btn-student-signout-ready').addEventListener('click', handleStudentSignOut);
+        document.getElementById('btn-student-signout-locked').addEventListener('click', handleStudentSignOut);
+        document.getElementById('btn-resume-start-test').addEventListener('click', () => {
+            if (state.currentStudent) beginStudentExamSession(state.currentStudent);
+        });
+
+        // Student Name & Password Login Form
+        document.getElementById('student-start-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('student-login-error');
+            errEl.classList.add('hidden');
+
+            if (!state.settings.acceptingResponses) {
+                showToast('This examination is currently closed.', 'error');
+                return;
+            }
+            if (state.questions.length === 0) {
+                showToast('No questions are available yet.', 'error');
+                return;
+            }
+
+            const name = document.getElementById('student-name').value.trim();
+            const password = document.getElementById('student-password').value;
+            if (!name || !password) return;
+
+            const btn = document.getElementById('btn-start-test');
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+
+            try {
+                const email = studentNameToEmail(name);
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                state.user = cred.user;
+
+                // Verify student exists in teacher's student roster
+                let studentRecord = state.students.find(s => s.uid === cred.user.uid || s.email === email);
+                if (!studentRecord) {
+                    const snap = await getDocs(studentsColRef());
+                    snap.forEach(d => {
+                        const data = { id: d.id, ...d.data() };
+                        if (data.uid === cred.user.uid || data.email === email) {
+                            studentRecord = data;
+                        }
+                    });
+                }
+
+                if (!studentRecord) {
+                    await signOut(auth);
+                    errEl.textContent = 'Your account has been removed by the teacher.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                state.currentStudent = studentRecord;
+                beginStudentExamSession(studentRecord);
+            } catch (err) {
+                console.error('Student login error:', err);
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+                    errEl.textContent = 'Invalid student name or password. Contact your teacher.';
+                } else if (err.code === 'auth/too-many-requests') {
+                    errEl.textContent = 'Too many failed attempts. Please wait a moment and try again.';
+                } else {
+                    errEl.textContent = 'Login failed. Please check your credentials and try again.';
+                }
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+            }
+        });
+
+        // Section Filter Pills
+        document.querySelectorAll('.sec-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.activeSectionFilter = btn.getAttribute('data-sec-filter');
+                document.querySelectorAll('.sec-filter-btn').forEach(b => {
+                    const active = b.getAttribute('data-sec-filter') === state.activeSectionFilter;
+                    b.className = active
+                        ? 'sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 transition-all'
+                        : 'sec-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#0f1117] text-slate-400 hover:text-white border border-[#1f2433] transition-all';
+                });
+                renderStudentQuestions();
+            });
+        });
+
+        function renderStudentQuestions() {
+            const container = document.getElementById('student-questions-container');
+            const sectionsToRender = state.activeSectionFilter === 'ALL' ? ['A', 'B', 'C', 'D', 'E'] : [state.activeSectionFilter];
+
+            let html = '';
+            sectionsToRender.forEach(secKey => {
+                const secQuestions = state.questions.filter(q => q.section === secKey);
+                if (secQuestions.length === 0) return;
+
+                const meta = SECTION_META[secKey] || { title: `Section ${secKey}`, desc: '' };
+                const secMarks = secQuestions.reduce((s, q) => s + (Number(q.marks) || 0), 0);
+
+                html += `
+                    <div class="rounded-3xl bg-[#131620] border border-[#1f2433] p-5 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1f2433]">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-white">${escapeHtml(meta.title)}</h2>
+                                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(meta.desc)}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-bold">${secMarks} Marks</span>
+                        </div>
+                        <div class="space-y-4">
+                            ${secQuestions.map((q, idx) => renderSingleStudentQuestion(q, idx + 1)).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html || `<div class="p-8 text-center rounded-2xl bg-[#131620] border border-[#1f2433] text-slate-400">No questions in this section.</div>`;
+
+            // Attach listeners
+            container.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const qid = e.target.getAttribute('data-qid');
+                    state.studentSession.answers[qid] = e.target.value;
+                    renderStudentQuestions();
+                    updateAnsweredProgress();
+                });
+            });
+
+            container.querySelectorAll('input[type="text"], textarea').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const qid = e.target.getAttribute('data-qid');
+                    state.studentSession.answers[qid] = e.target.value;
+                    updateAnsweredProgress();
+                });
+            });
+
+            updateAnsweredProgress();
+        }
+
+        function renderSingleStudentQuestion(q, num) {
+            const val = state.studentSession.answers[q.id] ?? '';
+            let inputHtml = '';
+
+            if (q.type === 'mcq') {
+                const opts = q.options || {};
+                inputHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3.5">` +
+                    ['a', 'b', 'c', 'd'].map(key => {
+                        if (!opts[key]) return '';
+                        const checked = val === key;
+                        return `
+                            <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${checked ? 'bg-cyan-500/15 border-cyan-400/70 text-white' : 'bg-[#0f1117] border-[#1f2433] hover:border-slate-600 text-slate-300'}">
+                                <input type="radio" name="q-${escapeHtml(q.id)}" value="${key}" data-qid="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-cyan-400 shrink-0">
+                                <span class="w-6 h-6 rounded-lg bg-[#131620] border border-[#1f2433] text-xs font-bold uppercase text-cyan-300 flex items-center justify-center shrink-0">${key}</span>
+                                <span class="text-sm">${escapeHtml(opts[key])}</span>
+                            </label>
+                        `;
+                    }).join('') + `</div>`;
+            } else if (q.type === 'blank') {
+                inputHtml = `
+                    <div class="mt-3">
+                        <input type="text" data-qid="${escapeHtml(q.id)}" value="${escapeHtml(val)}" placeholder="Type your answer for the blank..." autocomplete="off"
+                            class="w-full sm:w-80 px-4 py-2.5 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20">
+                    </div>
+                `;
+            } else if (q.type === 'tf') {
+                inputHtml = `<div class="flex items-center gap-3 mt-3.5">` +
+                    ['True', 'False'].map(opt => {
+                        const checked = val === opt;
+                        const activeCls = opt === 'True'
+                            ? 'bg-emerald-500/15 border-emerald-400 text-emerald-200'
+                            : 'bg-rose-500/15 border-rose-400 text-rose-200';
+                        return `
+                            <label class="flex items-center gap-2.5 px-5 py-2.5 rounded-xl border cursor-pointer transition-all ${checked ? activeCls : 'bg-[#0f1117] border-[#1f2433] hover:border-slate-600 text-slate-300'}">
+                                <input type="radio" name="q-${escapeHtml(q.id)}" value="${opt}" data-qid="${escapeHtml(q.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-cyan-400">
+                                <span class="text-sm font-semibold">${opt}</span>
+                            </label>
+                        `;
+                    }).join('') + `</div>`;
+            } else {
+                const rows = q.type === 'long' ? 5 : 3;
+                inputHtml = `
+                    <textarea rows="${rows}" data-qid="${escapeHtml(q.id)}" placeholder="Write your answer here..."
+                        class="mt-3 w-full px-4 py-3 rounded-xl bg-[#0f1117] border border-[#1f2433] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/20">${escapeHtml(val)}</textarea>
+                `;
+            }
+
+            return `
+                <div class="p-4 sm:p-5 rounded-2xl bg-[#0f1117]/70 border border-[#1f2433]">
+                    <div class="flex items-start justify-between gap-3">
+                        <p class="text-sm sm:text-base font-medium text-white leading-snug">
+                            <span class="text-cyan-400 font-bold mr-1.5">${num}.</span>${escapeHtml(q.text)}
+                        </p>
+                        <span class="px-2 py-0.5 rounded-md bg-[#131620] border border-[#1f2433] text-[11px] font-semibold text-slate-400 shrink-0">${q.marks}M</span>
+                    </div>
+                    ${inputHtml}
+                </div>
+            `;
+        }
+
+        function updateAnsweredProgress() {
+            const total = state.questions.length;
+            let answered = 0;
+            state.questions.forEach(q => {
+                const v = state.studentSession.answers[q.id];
+                if (typeof v === 'string' && v.trim().length > 0) answered++;
+            });
+            document.getElementById('header-answered-count').textContent = `${answered} / ${total} Answered`;
+            document.getElementById('bottom-answered-count').textContent = answered;
+            document.getElementById('bottom-total-count').textContent = total;
+            const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+            document.getElementById('header-progress-bar').style.width = `${pct}%`;
+        }
+
+        // Submit Triggers
+        function promptSubmitConfirmation() {
+            const total = state.questions.length;
+            let answered = 0;
+            state.questions.forEach(q => {
+                const v = state.studentSession.answers[q.id];
+                if (typeof v === 'string' && v.trim().length > 0) answered++;
+            });
+            openConfirmModal({
+                title: 'Submit Final Examination?',
+                message: `You have answered ${answered} of ${total} questions. Once submitted, your attempt is permanently locked and cannot be edited or retaken.`,
+                confirmText: 'Submit Permanently',
+                danger: false,
+                onConfirm: () => submitStudentExam(false)
+            });
+        }
+
+        document.getElementById('btn-header-submit').addEventListener('click', promptSubmitConfirmation);
+        document.getElementById('btn-bottom-submit').addEventListener('click', promptSubmitConfirmation);
+
+        async function submitStudentExam(autoTimeout = false) {
+            if (!state.user) return;
+            stopExamTimer();
+
+            const normalizedRoll = state.studentSession.rollNumber.trim().toLowerCase();
+            const dup = state.submissions.find(s => s.uid === state.user.uid || s.rollNumberNormalized === normalizedRoll);
+            if (dup) {
+                state.lockedSubmission = dup;
+                state.studentSession.started = false;
+                renderStudentPortalState();
+                return;
+            }
+
+            // Auto-grade Objective Sections (A, B, C)
+            let objectiveScore = 0;
+            let objectiveMax = 0;
+            let subjectiveMax = 0;
+
+            state.questions.forEach(q => {
+                const ans = state.studentSession.answers[q.id] || '';
+                if (q.type === 'mcq') {
+                    objectiveMax += Number(q.marks) || 1;
+                    if (ans === q.correctAnswer) objectiveScore += Number(q.marks) || 1;
+                } else if (q.type === 'blank') {
+                    objectiveMax += Number(q.marks) || 1;
+                    const normUser = normalizeBlank(ans);
+                    const accepted = q.acceptedAnswers || [];
+                    if (normUser && accepted.some(a => normalizeBlank(a) === normUser)) {
+                        objectiveScore += Number(q.marks) || 1;
+                    }
+                } else if (q.type === 'tf') {
+                    objectiveMax += Number(q.marks) || 1;
+                    if (ans === q.correctAnswer) objectiveScore += Number(q.marks) || 1;
+                } else {
+                    subjectiveMax += Number(q.marks) || 0;
+                }
+            });
+
+            const payload = {
+                uid: state.user.uid,
+                studentName: state.studentSession.name,
+                rollNumber: state.studentSession.rollNumber,
+                rollNumberNormalized: normalizedRoll,
+                answers: state.studentSession.answers,
+                objectiveScore,
+                objectiveMax,
+                subjectiveMarks: {},
+                subjectiveScore: 0,
+                subjectiveMax,
+                totalScore: objectiveScore,
+                totalMax: objectiveMax + subjectiveMax,
+                graded: false,
+                autoSubmitted: autoTimeout,
+                submittedAt: new Date().toISOString()
+            };
+
+            try {
+                const ref = await addDoc(submissionsColRef(), payload);
+                state.lockedSubmission = { id: ref.id, ...payload };
+                state.studentSession.started = false;
+                renderStudentPortalState();
+                showToast('Examination submitted and permanently locked.', 'success');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                console.error('Submit error:', err);
+                showToast('Failed to submit examination. Please try again.', 'error');
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 7. TEACHER / ADMIN ACCESS & NAVIGATION
+        // ---------------------------------------------------------
+        document.getElementById('btn-teacher-toggle').addEventListener('click', () => {
+            if (state.isAdmin) {
+                state.isAdmin = false;
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('student-portal').classList.remove('hidden');
+                document.getElementById('teacher-toggle-label').textContent = 'Teacher Login';
+                renderStudentPortalState();
+            } else {
+                document.getElementById('teacher-passcode-input').value = '';
+                document.getElementById('teacher-login-error').classList.add('hidden');
+                document.getElementById('modal-teacher-login').classList.remove('hidden');
+                setTimeout(() => document.getElementById('teacher-passcode-input').focus(), 100);
+            }
+        });
+
+        document.getElementById('teacher-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = document.getElementById('teacher-passcode-input').value;
+            if (entered === (state.settings.adminPasscode || 'SagarPrasad210')) {
+                state.isAdmin = true;
+                document.getElementById('modal-teacher-login').classList.add('hidden');
+                document.getElementById('student-portal').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('teacher-toggle-label').textContent = 'Exit Teacher Mode';
+                renderAdminSubmissions();
+                renderAdminStudents();
+                renderAdminQuestions();
+                renderSettingsUI();
+                showToast('Teacher Dashboard unlocked.', 'success');
+            } else {
+                const err = document.getElementById('teacher-login-error');
+                err.textContent = 'Incorrect passcode. Please try again.';
+                err.classList.remove('hidden');
+            }
+        });
+
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-admin-tab');
+                state.activeAdminTab = target;
+                document.querySelectorAll('.admin-tab-btn').forEach(b => {
+                    const active = b.getAttribute('data-admin-tab') === target;
+                    b.className = active
+                        ? 'admin-tab-btn flex-1 md:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                        : 'admin-tab-btn flex-1 md:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white border border-transparent';
+                });
+                ['submissions', 'students', 'questions', 'settings'].forEach(t => {
+                    document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== target);
+                });
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 7B. ADMIN: STUDENT ROSTER MANAGEMENT
+        // ---------------------------------------------------------
+        document.getElementById('student-search').addEventListener('input', renderAdminStudents);
+
+        document.getElementById('btn-add-student').addEventListener('click', () => {
+            document.getElementById('add-student-form').reset();
+            document.getElementById('add-student-error').classList.add('hidden');
+            document.getElementById('modal-add-student').classList.remove('hidden');
+            setTimeout(() => document.getElementById('new-student-name').focus(), 100);
+        });
+
+        document.getElementById('add-student-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('add-student-error');
+            errEl.classList.add('hidden');
+
+            const name = document.getElementById('new-student-name').value.trim();
+            const roll = document.getElementById('new-student-roll').value.trim();
+            const password = document.getElementById('new-student-password').value;
+
+            if (!name || !password) return;
+            if (password.length < 6) {
+                errEl.textContent = 'Password must be at least 6 characters.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const email = studentNameToEmail(name);
+            if (state.students.some(s => s.email === email)) {
+                errEl.textContent = 'A student with this name already exists.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-add-student');
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+
+            try {
+                // Create Firebase Auth user using secondary app so current session is untouched
+                const cred = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+                const newUid = cred.user.uid;
+                await signOut(secondaryAuth);
+
+                await addDoc(studentsColRef(), {
+                    uid: newUid,
+                    name,
+                    nameNormalized: name.toLowerCase(),
+                    rollNumber: roll,
+                    email,
+                    createdAt: new Date().toISOString()
+                });
+
+                document.getElementById('modal-add-student').classList.add('hidden');
+                showToast(`Student "${name}" added successfully.`, 'success');
+            } catch (err) {
+                console.error('Add student error:', err);
+                if (err.code === 'auth/email-already-in-use') {
+                    errEl.textContent = 'This student name is already registered in Firebase Auth.';
+                } else if (err.code === 'auth/operation-not-allowed') {
+                    errEl.textContent = 'Enable Email/Password sign-in in Firebase Console -> Authentication -> Sign-in method.';
+                } else if (err.code === 'auth/weak-password') {
+                    errEl.textContent = 'Password is too weak. Use at least 6 characters.';
+                } else {
+                    errEl.textContent = err.message || 'Failed to add student.';
+                }
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Add Student';
+            }
+        });
+
+        function renderAdminStudents() {
+            const tbody = document.getElementById('students-table-body');
+            if (!tbody) return;
+            const q = (document.getElementById('student-search').value || '').trim().toLowerCase();
+
+            const filtered = state.students.filter(s =>
+                !q ||
+                (s.name || '').toLowerCase().includes(q) ||
+                (s.rollNumber || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-10 px-4 text-center text-slate-500">${state.students.length === 0 ? 'No students added yet. Click "Add Student" to assign name & password.' : 'No matching students found.'}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(stu => {
+                const hasSubmitted = state.submissions.some(sub => sub.uid === stu.uid);
+                const statusBadge = hasSubmitted
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Submitted</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">Active</span>`;
+
+                return `
+                    <tr class="hover:bg-[#0f1117]/60 transition-colors">
+                        <td class="py-3.5 px-4 font-semibold text-white">${escapeHtml(stu.name)}</td>
+                        <td class="py-3.5 px-4 font-mono text-cyan-400 text-xs">${escapeHtml(stu.rollNumber || '—')}</td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4 text-slate-400 text-xs">${formatDate(stu.createdAt)}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button data-stu-del="${stu.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-all">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('button[data-stu-del]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const stu = state.students.find(s => s.id === btn.getAttribute('data-stu-del'));
+                    if (!stu) return;
+                    openConfirmModal({
+                        title: 'Remove Student?',
+                        message: `Remove "${stu.name}" from the student roster? They will no longer be able to log in to the examination.`,
+                        confirmText: 'Remove Student',
+                        danger: true,
+                        onConfirm: async () => {
+                            await deleteDoc(studentDocRef(stu.id));
+                            showToast(`Student "${stu.name}" removed.`, 'info');
+                        }
+                    });
+                });
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 8. ADMIN: SUBMISSIONS & GRADING
+        // ---------------------------------------------------------
+        document.getElementById('submission-search').addEventListener('input', renderAdminSubmissions);
+
+        function renderAdminSubmissions() {
+            const tbody = document.getElementById('submissions-table-body');
+            const q = (document.getElementById('submission-search').value || '').trim().toLowerCase();
+
+            const filtered = state.submissions.filter(s =>
+                !q ||
+                (s.studentName || '').toLowerCase().includes(q) ||
+                (s.rollNumber || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-10 px-4 text-center text-slate-500">${state.submissions.length === 0 ? 'No student submissions yet.' : 'No matching students found.'}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(sub => {
+                const objMax = sub.objectiveMax || 20;
+                const subMax = sub.subjectiveMax || 30;
+                const totMax = sub.totalMax || 50;
+                const statusBadge = sub.graded
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Graded</span>`
+                    : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Auto-Graded</span>`;
+
+                return `
+                    <tr class="hover:bg-[#0f1117]/60 transition-colors">
+                        <td class="py-3.5 px-4 font-semibold text-white">${escapeHtml(sub.studentName)}</td>
+                        <td class="py-3.5 px-4 font-mono text-cyan-400 text-xs">${escapeHtml(sub.rollNumber)}</td>
+                        <td class="py-3.5 px-4 text-slate-400 text-xs">${formatDate(sub.submittedAt)}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-200">${sub.objectiveScore ?? 0} / ${objMax}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs text-slate-200">${sub.subjectiveScore ?? 0} / ${subMax}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs font-bold text-emerald-400">${sub.totalScore ?? 0} / ${totMax}</td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
+                            <button data-sub-act="grade" data-id="${sub.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition-all">Inspect &amp; Grade</button>
+                            <button data-sub-act="retake" data-id="${sub.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-all">Allow Retake</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            tbody.querySelectorAll('button[data-sub-act]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const act = btn.getAttribute('data-sub-act');
+                    const sub = state.submissions.find(s => s.id === btn.getAttribute('data-id'));
+                    if (!sub) return;
+                    if (act === 'grade') openGradingModal(sub);
+                    if (act === 'retake') {
+                        openConfirmModal({
+                            title: 'Allow Student Retake?',
+                            message: `This will permanently delete ${sub.studentName}'s (${sub.rollNumber}) submission so they can attempt the exam again.`,
+                            confirmText: 'Delete Attempt',
+                            danger: true,
+                            onConfirm: async () => {
+                                await deleteDoc(submissionDocRef(sub.id));
+                                showToast(`Attempt deleted for ${sub.studentName}.`, 'info');
+                            }
+                        });
+                    }
+                });
+            });
+        }
+
+        function openGradingModal(sub) {
+            state.gradingContext.submissionId = sub.id;
+            state.gradingContext.subjectiveMarks = { ...(sub.subjectiveMarks || {}) };
+
+            document.getElementById('grade-student-name').textContent = sub.studentName;
+            document.getElementById('grade-student-meta').textContent = `Roll: ${sub.rollNumber}  •  Submitted: ${formatDate(sub.submittedAt)}  •  Objective: ${sub.objectiveScore}/${sub.objectiveMax || 20}`;
+
+            const body = document.getElementById('grade-modal-body');
+            let html = '';
+
+            ['A', 'B', 'C', 'D', 'E'].forEach(secKey => {
+                const secQs = state.questions.filter(q => q.section === secKey);
+                if (secQs.length === 0) return;
+
+                html += `
+                    <div class="space-y-3">
+                        <h4 class="text-sm font-extrabold text-cyan-300 uppercase tracking-wider border-b border-[#1f2433] pb-2">${SECTION_META[secKey].title}</h4>
+                        ${secQs.map((q, i) => renderGradingQuestionCard(q, i + 1, sub)).join('')}
+                    </div>
+                `;
+            });
+
+            body.innerHTML = html;
+            updateLiveGradeTotal(sub);
+
+            body.querySelectorAll('button[data-mark-qid]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const qid = btn.getAttribute('data-mark-qid');
+                    const mark = Number(btn.getAttribute('data-mark-val'));
+                    state.gradingContext.subjectiveMarks[qid] = mark;
+
+                    body.querySelectorAll(`button[data-mark-qid="${qid}"]`).forEach(b => {
+                        const isSel = Number(b.getAttribute('data-mark-val')) === mark;
+                        b.className = isSel
+                            ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-400 transition-all'
+                            : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#131620] text-slate-400 hover:text-white border border-[#1f2433] transition-all';
+                    });
+                    updateLiveGradeTotal(sub);
+                });
+            });
+
+            document.getElementById('modal-grade-submission').classList.remove('hidden');
+        }
+
+        function renderGradingQuestionCard(q, num, sub) {
+            const ans = (sub.answers && sub.answers[q.id]) ? sub.answers[q.id] : '';
+
+            if (q.type === 'mcq' || q.type === 'blank' || q.type === 'tf') {
+                let isCorrect = false;
+                let studentDisplay = ans || 'Not Attempted';
+                let correctDisplay = '';
+
+                if (q.type === 'mcq') {
+                    isCorrect = ans === q.correctAnswer;
+                    studentDisplay = ans ? `(${ans}) ${(q.options && q.options[ans]) || ''}` : 'Not Attempted';
+                    correctDisplay = `(${q.correctAnswer}) ${(q.options && q.options[q.correctAnswer]) || ''}`;
+                } else if (q.type === 'blank') {
+                    const norm = normalizeBlank(ans);
+                    isCorrect = Boolean(norm && (q.acceptedAnswers || []).some(a => normalizeBlank(a) === norm));
+                    correctDisplay = q.displayAnswer || (q.acceptedAnswers || [])[0] || '';
+                } else {
+                    isCorrect = ans === q.correctAnswer;
+                    correctDisplay = q.correctAnswer;
+                }
+
+                return `
+                    <div class="p-4 rounded-2xl border ${isCorrect ? 'bg-emerald-500/5 border-emerald-500/30' : 'bg-rose-500/5 border-rose-500/30'}">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-sm font-medium text-white"><span class="text-cyan-400 font-bold mr-1">${q.code || num}.</span> ${escapeHtml(q.text)}</p>
+                            <span class="px-2 py-0.5 rounded-md text-xs font-bold shrink-0 ${isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${isCorrect ? '+1 / 1' : '0 / 1'}</span>
+                        </div>
+                        <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs">
+                            <span class="${isCorrect ? 'text-emerald-300' : 'text-rose-300'} font-semibold">Student: ${escapeHtml(studentDisplay)}</span>
+                            ${!isCorrect ? `<span class="text-emerald-300 font-semibold">Correct: ${escapeHtml(correctDisplay)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Subjective (Sec D: 0..2, Sec E: 0..4)
+            const maxM = Number(q.marks) || (q.type === 'long' ? 4 : 2);
+            const currentMark = state.gradingContext.subjectiveMarks[q.id] ?? 0;
+            const markButtons = Array.from({ length: maxM + 1 }, (_, m) => {
+                const isSel = Number(currentMark) === m;
+                return `<button type="button" data-mark-qid="${escapeHtml(q.id)}" data-mark-val="${m}" class="${isSel ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 border border-emerald-400 transition-all' : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#131620] text-slate-400 hover:text-white border border-[#1f2433] transition-all'}">${m}/${maxM}</button>`;
+            }).join('');
+
+            return `
+                <div class="p-4 rounded-2xl bg-[#0f1117] border border-[#1f2433] space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <p class="text-sm font-semibold text-white"><span class="text-emerald-400 font-bold mr-1">${q.code || num}.</span> ${escapeHtml(q.text)}</p>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mr-1">Marks:</span>
+                            ${markButtons}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-[#131620] border border-[#1f2433]">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-1">Student's Answer</p>
+                            <p class="text-slate-200 whitespace-pre-wrap leading-relaxed">${ans ? escapeHtml(ans) : '<span class="italic text-slate-500">No answer written.</span>'}</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold mb-1">Private Model Answer (${maxM}M)</p>
+                            <p class="text-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(q.modelAnswer || '—')}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLiveGradeTotal(sub) {
+            const subSum = Object.values(state.gradingContext.subjectiveMarks).reduce((a, b) => a + (Number(b) || 0), 0);
+            const total = (Number(sub.objectiveScore) || 0) + subSum;
+            document.getElementById('grade-live-total').textContent = `${total} / ${sub.totalMax || 50}`;
+        }
+
+        document.getElementById('btn-save-grades').addEventListener('click', async () => {
+            const subId = state.gradingContext.submissionId;
+            const sub = state.submissions.find(s => s.id === subId);
+            if (!sub) return;
+
+            const subjectiveScore = Object.values(state.gradingContext.subjectiveMarks).reduce((a, b) => a + (Number(b) || 0), 0);
+            const totalScore = (Number(sub.objectiveScore) || 0) + subjectiveScore;
+
+            try {
+                await updateDoc(submissionDocRef(subId), {
+                    subjectiveMarks: state.gradingContext.subjectiveMarks,
+                    subjectiveScore,
+                    totalScore,
+                    graded: true
+                });
+                document.getElementById('modal-grade-submission').classList.add('hidden');
+                showToast(`Grades saved for ${sub.studentName} (${totalScore}/${sub.totalMax || 50}).`, 'success');
+            } catch (err) {
+                console.error('Save grades error:', err);
+                showToast('Failed to save grades.', 'error');
+            }
+        });
+
+        // Export CSV
+        document.getElementById('btn-export-csv').addEventListener('click', () => {
+            if (state.submissions.length === 0) {
+                showToast('No submissions to export.', 'info');
+                return;
+            }
+            const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const headers = [
+                'Student Name', 'Roll Number', 'Submitted At', 'Objective Score', 'Subjective Score', 'Total Score', 'Status',
+                ...state.questions.map(q => `${q.code}: ${q.text}`)
+            ];
+            const rows = state.submissions.map(sub => {
+                const qAns = state.questions.map(q => (sub.answers && sub.answers[q.id]) ? sub.answers[q.id] : '');
+                return [
+                    sub.studentName, sub.rollNumber, formatDate(sub.submittedAt),
+                    `${sub.objectiveScore ?? 0}/${sub.objectiveMax || 20}`,
+                    `${sub.subjectiveScore ?? 0}/${sub.subjectiveMax || 30}`,
+                    `${sub.totalScore ?? 0}/${sub.totalMax || 50}`,
+                    sub.graded ? 'Graded' : 'Auto-Graded',
+                    ...qAns
+                ].map(csvEsc).join(',');
+            });
+            const blob = new Blob([[headers.map(csvEsc).join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `science_exam_submissions_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV exported successfully.', 'success');
+        });
+
+        // ---------------------------------------------------------
+        // 9. ADMIN: QUESTION MANAGER
+        // ---------------------------------------------------------
+        function renderAdminQuestions() {
+            const container = document.getElementById('admin-questions-list');
+            if (state.questions.length === 0) {
+                container.innerHTML = `<div class="p-10 text-center rounded-2xl bg-[#131620] border border-[#1f2433] text-slate-400">No questions yet. Click "Restore Default 30 Science Questions" or "Add Question".</div>`;
+                return;
+            }
+
+            let html = '';
+            ['A', 'B', 'C', 'D', 'E'].forEach(secKey => {
+                const secQs = state.questions.filter(q => q.section === secKey);
+                if (secQs.length === 0) return;
+
+                html += `
+                    <div class="rounded-3xl bg-[#131620] border border-[#1f2433] p-5 space-y-3">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-[#1f2433]">
+                            <h3 class="text-sm sm:text-base font-extrabold text-cyan-300">${SECTION_META[secKey].title}</h3>
+                            <span class="text-xs text-slate-400 font-semibold">${secQs.length} Questions</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${secQs.map(q => `
+                                <div class="p-4 rounded-2xl bg-[#0f1117] border border-[#1f2433] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 text-xs font-mono font-bold">${escapeHtml(q.code || q.section)}</span>
+                                            <span class="text-[11px] text-slate-500 font-semibold">${q.marks} Mark${q.marks > 1 ? 's' : ''}</span>
+                                        </div>
+                                        <p class="text-sm font-medium text-white">${escapeHtml(q.text)}</p>
+                                        ${q.type === 'mcq' ? `<p class="text-xs text-emerald-400/90 mt-1.5">Correct: (${q.correctAnswer}) ${escapeHtml((q.options || {})[q.correctAnswer] || '')}</p>` : ''}
+                                        ${q.type === 'blank' ? `<p class="text-xs text-emerald-400/90 mt-1.5">Answer: ${escapeHtml(q.displayAnswer || '')}</p>` : ''}
+                                        ${q.type === 'tf' ? `<p class="text-xs text-emerald-400/90 mt-1.5">Correct: ${escapeHtml(q.correctAnswer)}</p>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button data-q-act="edit" data-id="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/20">Edit</button>
+                                        <button data-q-act="delete" data-id="${q.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20">Delete</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+
+            container.querySelectorAll('button[data-q-act]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const act = btn.getAttribute('data-q-act');
+                    const q = state.questions.find(item => item.id === btn.getAttribute('data-id'));
+                    if (!q) return;
+                    if (act === 'edit') openQuestionModal(q);
+                    if (act === 'delete') {
+                        openConfirmModal({
+                            title: 'Delete Question?',
+                            message: `Remove "${q.code}" permanently from the examination?`,
+                            confirmText: 'Delete',
+                            danger: true,
+                            onConfirm: async () => {
+                                await deleteDoc(questionDocRef(q.id));
+                                showToast('Question deleted.', 'info');
+                            }
+                        });
+                    }
+                });
+            });
+        }
+
+        function toggleQuestionTypeFields(type) {
+            document.getElementById('fields-mcq').classList.toggle('hidden', type !== 'mcq');
+            document.getElementById('fields-blank').classList.toggle('hidden', type !== 'blank');
+            document.getElementById('fields-tf').classList.toggle('hidden', type !== 'tf');
+            document.getElementById('fields-subjective').classList.toggle('hidden', type !== 'short' && type !== 'long');
+        }
+
+        document.getElementById('q-type').addEventListener('change', (e) => toggleQuestionTypeFields(e.target.value));
+        document.getElementById('btn-add-question').addEventListener('click', () => openQuestionModal(null));
+
+        function openQuestionModal(q) {
+            document.getElementById('question-modal-title').textContent = q ? 'Edit Question' : 'Add New Question';
+            document.getElementById('q-edit-id').value = q ? q.id : '';
+            const type = q ? q.type : 'mcq';
+            document.getElementById('q-type').value = type;
+            document.getElementById('q-code').value = q ? (q.code || '') : '';
+            document.getElementById('q-text').value = q ? (q.text || '') : '';
+            toggleQuestionTypeFields(type);
+
+            ['a', 'b', 'c', 'd'].forEach(k => {
+                document.getElementById(`q-opt-${k}`).value = (q && q.options && q.options[k]) ? q.options[k] : '';
+            });
+            document.getElementById('q-mcq-correct').value = (q && q.type === 'mcq' && q.correctAnswer) ? q.correctAnswer : 'a';
+            document.getElementById('q-blank-accepted').value = (q && q.acceptedAnswers) ? q.acceptedAnswers.join(', ') : '';
+            document.getElementById('q-blank-display').value = (q && q.displayAnswer) ? q.displayAnswer : '';
+            document.getElementById('q-tf-correct').value = (q && q.type === 'tf' && q.correctAnswer) ? q.correctAnswer : 'True';
+            document.getElementById('q-model-answer').value = (q && q.modelAnswer) ? q.modelAnswer : '';
+
+            document.getElementById('modal-question-editor').classList.remove('hidden');
+        }
+
+        document.getElementById('question-editor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const editId = document.getElementById('q-edit-id').value;
+            const type = document.getElementById('q-type').value;
+            const sectionMap = { mcq: 'A', blank: 'B', tf: 'C', short: 'D', long: 'E' };
+            const marksMap = { mcq: 1, blank: 1, tf: 1, short: 2, long: 4 };
+
+            const payload = {
+                type,
+                section: sectionMap[type],
+                marks: marksMap[type],
+                code: document.getElementById('q-code').value.trim(),
+                text: document.getElementById('q-text').value.trim()
+            };
+
+            if (type === 'mcq') {
+                payload.options = {
+                    a: document.getElementById('q-opt-a').value.trim(),
+                    b: document.getElementById('q-opt-b').value.trim(),
+                    c: document.getElementById('q-opt-c').value.trim(),
+                    d: document.getElementById('q-opt-d').value.trim()
+                };
+                payload.correctAnswer = document.getElementById('q-mcq-correct').value;
+            } else if (type === 'blank') {
+                payload.acceptedAnswers = document.getElementById('q-blank-accepted').value.split(',').map(s => s.trim()).filter(Boolean);
+                payload.displayAnswer = document.getElementById('q-blank-display').value.trim();
+            } else if (type === 'tf') {
+                payload.correctAnswer = document.getElementById('q-tf-correct').value;
+            } else {
+                payload.modelAnswer = document.getElementById('q-model-answer').value.trim();
+            }
+
+            try {
+                if (editId) {
+                    await updateDoc(questionDocRef(editId), payload);
+                    showToast('Question updated.', 'success');
+                } else {
+                    const maxOrder = state.questions.reduce((m, item) => Math.max(m, item.order || 0), 0);
+                    await addDoc(questionsColRef(), { ...payload, order: maxOrder + 1 });
+                    showToast('Question added.', 'success');
+                }
+                document.getElementById('modal-question-editor').classList.add('hidden');
+            } catch (err) {
+                console.error('Save question error:', err);
+                showToast('Failed to save question.', 'error');
+            }
+        });
+
+        // Restore Default 30 Science Questions
+        document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+            openConfirmModal({
+                title: 'Restore Default 30 Science Questions?',
+                message: 'This will replace all current questions with the original 30 Science Examination questions (Sections A–E, 50 Marks).',
+                confirmText: 'Restore 30 Questions',
+                danger: true,
+                onConfirm: async () => {
+                    for (const q of state.questions) {
+                        await deleteDoc(questionDocRef(q.id));
+                    }
+                    for (const dq of DEFAULT_SCIENCE_QUESTIONS) {
+                        await addDoc(questionsColRef(), dq);
+                    }
+                    showToast('Default 30 Science Questions restored!', 'success');
+                }
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 10. ADMIN: SETTINGS
+        // ---------------------------------------------------------
+        function renderSettingsUI() {
+            document.getElementById('setting-title').value = state.settings.title || '';
+            document.getElementById('setting-subtitle').value = state.settings.subtitle || '';
+            document.getElementById('setting-duration').value = state.settings.durationMinutes || 90;
+            document.getElementById('setting-accepting').checked = Boolean(state.settings.acceptingResponses);
+            document.getElementById('setting-passcode').value = state.settings.adminPasscode || 'SagarPrasad210';
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const updated = {
+                title: document.getElementById('setting-title').value.trim(),
+                subtitle: document.getElementById('setting-subtitle').value.trim(),
+                durationMinutes: Number(document.getElementById('setting-duration').value) || 90,
+                acceptingResponses: document.getElementById('setting-accepting').checked,
+                adminPasscode: document.getElementById('setting-passcode').value.trim()
+            };
+            try {
+                await setDoc(settingsDocRef(), updated);
+                showToast('Settings saved successfully!', 'success');
+            } catch (err) {
+                console.error('Settings save error:', err);
+                showToast('Failed to save settings.', 'error');
+            }
+        });
+
+        // Boot App
+        initApp();
+    </script>
+</body>
+</html>
